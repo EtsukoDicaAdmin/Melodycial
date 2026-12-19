@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Müzik, Oyun ve Topluluk Platformu</title>
+<meta name="claude:search" content="Müzisyenlerin şarkı paylaştığı, oyun oynanan ve topluluk sohbeti olan bir platformun arayüz taslağı. Üstte Oyun, YouTube, Google, Profil sekmeleri ve bildirim çanı, altında alt alta kartlar bulunur. Palet düğmesiyle kart rengi ve arka plan resmi değişir. Tüm alanlar boş başlar.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{
+  --bg:#f4f2f8; --ink:#1d1a26; --muted:#6b6679; --line:#d9d4e6; --accent:#7c4dff;
+  --card:#ffffff; --card-ink:#1d1a26; --bar:#ffffffee;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#15131c; --ink:#efecf7; --muted:#a29cb3; --line:#363148; --accent:#a98bff; --card:#221f2e; --card-ink:#efecf7; --bar:#1b1824ee;}
+}
+:root[data-theme="dark"]{--bg:#15131c; --ink:#efecf7; --muted:#a29cb3; --line:#363148; --accent:#a98bff; --card:#221f2e; --card-ink:#efecf7; --bar:#1b1824ee;}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg) center/cover fixed no-repeat;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bar);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bar);backdrop-filter:blur(10px);border-bottom:2px solid var(--ink)}
+nav{display:flex;align-items:center;gap:6px;padding:10px 12px;max-width:760px;margin:0 auto}
+.tab{flex:1;min-width:0;font:inherit;font-weight:600;color:var(--ink);background:transparent;border:2px solid transparent;border-radius:10px;padding:9px 4px;cursor:pointer}
+.tab[aria-current="page"]{border-color:var(--ink);background:var(--card);color:var(--card-ink)}
+.icon-btn{flex:none;width:42px;height:42px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--ink);cursor:pointer;position:relative}
+.icon-btn:hover,.tab:hover{background:color-mix(in srgb,var(--accent) 15%,transparent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.dot{position:absolute;top:8px;right:9px;width:9px;height:9px;border-radius:50%;background:var(--accent);display:none}
+.tools{max-width:760px;margin:0 auto;padding:6px 12px 0;display:flex;justify-content:flex-end;position:relative}
+.tools .icon-btn{border:2px solid var(--ink);background:var(--card);color:var(--card-ink);width:40px;height:40px}
+main{max-width:760px;margin:0 auto;padding:12px 12px 40px;display:grid;gap:14px}
+.card{background:var(--card);color:var(--card-ink);border:2px solid var(--ink);border-radius:14px;padding:16px 18px;min-height:132px}
+.card h2{margin:0 0 4px;font-size:1.1rem}
+.card p.sub{margin:0 0 14px;font-size:.88rem;opacity:.7}
+.empty{margin:0;padding:18px 12px;text-align:center;border:2px dashed currentColor;border-radius:10px;opacity:.55;font-size:.92rem}
+.card.top{min-height:180px}
+.panel{position:absolute;right:12px;top:52px;width:min(310px,calc(100vw - 24px));background:var(--card);color:var(--card-ink);border:2px solid var(--ink);border-radius:14px;padding:14px;z-index:8;display:none;box-shadow:0 8px 24px #0003}
+.panel.open{display:block}
+.panel h3{margin:0 0 8px;font-size:1rem}
+.panel .row{margin-bottom:14px}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.sw{width:34px;height:34px;border-radius:50%;border:2px solid var(--ink);cursor:pointer;padding:0}
+.sw[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:2px}
+.btn{font:inherit;font-weight:600;color:var(--card-ink);background:transparent;border:2px solid currentColor;border-radius:10px;padding:8px 12px;cursor:pointer}
+.btn:hover{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.bell-panel{top:6px;right:12px;position:fixed;margin-top:calc(env(safe-area-inset-top,0px) + 56px)}
+.hint{font-size:.8rem;opacity:.65;margin:6px 0 0}
+.banner{height:130px;border:2px solid var(--ink);border-radius:12px;background:color-mix(in srgb,var(--accent) 22%,var(--card)) center/cover no-repeat;position:relative}
+.banner .btn{position:absolute;right:8px;bottom:8px;background:var(--card);padding:6px 10px;font-size:.82rem}
+.head{display:flex;gap:14px;align-items:flex-end;margin:-44px 12px 12px;position:relative}
+.avatar{width:92px;height:92px;border-radius:50%;border:3px solid var(--ink);background:var(--card) center/cover no-repeat;color:var(--card-ink);flex:none;cursor:pointer;font:inherit;font-size:.72rem;padding:6px;text-align:center}
+.meta{display:grid;gap:2px;min-width:0;padding-bottom:4px}
+.muted{opacity:.7;font-size:.88rem}
+.in{font:inherit;width:100%;padding:9px 10px;border:2px solid currentColor;border-radius:10px;background:transparent;color:inherit;margin-bottom:8px}
+.chk{display:flex;gap:8px;align-items:flex-start;margin:4px 0 10px;font-size:.9rem}
+.chk input{margin-top:4px}
+.row2{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+a.soc{display:inline-block;text-decoration:none;font-weight:600;color:var(--card-ink);border:2px solid currentColor;border-radius:10px;padding:8px 12px}
+.song{margin-top:14px;padding-top:12px;border-top:2px solid color-mix(in srgb,currentColor 25%,transparent)}
+.song audio{width:100%;margin-top:6px}
+.song iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#0002}
+.note{font-size:.85rem;margin:8px 0 0;min-height:1.2em}
+.prof .btn{margin-right:6px}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);pointer-events:none}
+label.btn{display:inline-block;cursor:pointer;position:relative}
+label.avatar{display:grid;place-items:center;position:relative}
+</style>
+</head>
+<body>
+<header>
+  <nav aria-label="Ana menü">
+    <button class="tab" data-view="oyun">Oyun</button>
+    <button class="tab" data-view="youtube">YouTube</button>
+    <button class="tab" data-view="google">Google</button>
+    <button class="tab" data-view="profil">Profil</button>
+    <button class="icon-btn" id="bellBtn" aria-label="Bildirimler" aria-expanded="false">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>
+      <span class="dot" id="dot"></span>
+    </button>
+  </nav>
+</header>
+
+<div class="panel bell-panel" id="bellPanel" role="dialog" aria-label="Bildirimler">
+  <h3>Bildirimler</h3>
+  <p class="empty">Henüz içerik eklenmedi</p>
+</div>
+
+<div class="tools">
+  <button class="icon-btn" id="palBtn" aria-label="Tema ve arka plan" aria-expanded="false">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.5-1-1.6-1-3 0-1 .8-2 2-2h2.5A3.5 3.5 0 0 0 21 10.5C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/></svg>
+  </button>
+  <div class="panel" id="palPanel" role="dialog" aria-label="Tema ve arka plan">
+    <div class="row">
+      <h3>Kart rengi</h3>
+      <div class="swatches" id="swatches"></div>
+    </div>
+    <div class="row">
+      <h3>Arka plan resmi</h3>
+      <label class="btn" id="pick" for="file">Resim seç</label>
+      <button class="btn" id="clear">Kaldır</button>
+      <input type="file" id="file" accept="image/*" class="vh">
+      <p class="hint">Resim yalnızca bu cihazda, bu sayfada görünür.</p>
+    </div>
+  </div>
+</div>
+
+<main id="view"></main>
+
+<script>
+const VIEWS={
+  oyun:{cards:[
+    ["Klasik oyunlar","XOX gibi herkesin bildiği mini oyunlar"],
+    ["Şarkı ve sanatçı temalı oyunlar","Rastgele ya da sanatçı adına göre seç"],
+    ["Oyun gönder","Kendi oyununu yöneticiye onaya gönder"]]},
+  youtube:{cards:[
+    ["Haftanın öne çıkanları","Seçilen sanatçıların resmi YouTube videoları"],
+    ["Yeni şarkılar","Müzisyenlerin yeni paylaştıkları"],
+    ["Sanatçılar","Takip edebileceğin sanatçılar"]]},
+  google:{cards:[
+    ["Arama sonuçları","Şarkı ve sanatçı ara"],
+    ["Topluluk sohbeti","Konu aç ya da canlı sohbete katıl"],
+    ["Forum başlıkları","Herkesin görebildiği konular"]]},
+  profil:{cards:[
+    ["Kapak ve profil fotoğrafı","Banner, avatar, kullanıcı adı ve bio"],
+    ["Kendi şarkılarım","Telif hakkı sana ait şarkılar"],
+    ["Hoşuma giden şarkılar","YouTube bağlantısıyla eklenen şarkılar"],
+    ["Mesaj istekleri","Onayladığın kişilerle özel sohbet"]]}
+};
+const SW=[["Varsayılan",null,null],["Beyaz","#ffffff","#1d1a26"],["Lavanta","#e4d9ff","#1d1a26"],["Nane","#d3f2e3","#12261c"],["Şeftali","#ffe1d3","#2b1a12"],["Gece","#2a2540","#efecf7"],["Siyah","#101010","#f5f5f5"]];
+const root=document.documentElement, view=document.getElementById("view");
+
+function render(name){
+  const v=VIEWS[name]||VIEWS.youtube;
+  document.querySelectorAll(".tab").forEach(t=>t.toggleAttribute("aria-current",t.dataset.view===name) || t.removeAttribute("aria-current"));
+  document.querySelectorAll(".tab").forEach(t=>{ if(t.dataset.view===name) t.setAttribute("aria-current","page"); });
+  if(name==="profil"){ renderAccount(); return; }
+  view.innerHTML=v.cards.map((c,i)=>`<section class="card${i===0?" top":""}"><h2>${c[0]}</h2><p class="sub">${c[1]}</p><p class="empty">Henüz içerik eklenmedi</p></section>`).join("");
+}
+function go(name){ if(location.hash!=="#"+name) location.hash=name; else render(name); }
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>go(t.dataset.view));
+addEventListener("hashchange",()=>render(location.hash.slice(1)));
+render(location.hash.slice(1)||"youtube");
+
+function getP(){
+  if(!window.__P){ let s={}; try{ s=JSON.parse(localStorage.getItem("profil")||"{}"); }catch(e){}
+    window.__P={bio:s.bio||"",links:s.links||{},liked:s.liked||[],own:[],banner:"",avatar:""}; }
+  return window.__P;
+}
+function saveP(){ const p=getP(); try{ localStorage.setItem("profil",JSON.stringify({bio:p.bio,links:p.links,liked:p.liked})); }catch(e){} }
+function el(t,c,x){ const e=document.createElement(t); if(c) e.className=c; if(x!==undefined) e.textContent=x; return e; }
+function ytId(u){
+  try{ const x=new URL(u.trim()); let id="";
+    if(x.hostname==="youtu.be") id=x.pathname.slice(1);
+    else if(/(^|\.)youtube\.com$/.test(x.hostname)) id=x.searchParams.get("v")||((x.pathname.match(/^\/(?:embed|shorts)\/([\w-]{11})/)||[])[1])||"";
+    return /^[\w-]{11}$/.test(id)?id:"";
+  }catch(e){ return ""; }
+}
+function imgLabel(cls,text,cb){
+  const l=el("label",cls), t=el("span","t",text), i=el("input","vh"); i.type="file"; i.accept="image/*";
+  i.onchange=()=>{ const f=i.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ cb(r.result); i.value=""; }; r.readAsDataURL(f); };
+  l.append(t,i); return l;
+}
+function renderProfile(){
+  const p=getP(); view.textContent="";
+  /* ust kart: kapak, avatar, bilgiler */
+  const h=el("section","card prof");
+  const banner=el("div","banner"), bb=imgLabel("btn","Kapak fotoğrafını değiştir",s=>{ p.banner=s; paint(banner,s); }); banner.append(bb);
+  const head=el("div","head"), av=imgLabel("avatar","Profil fotoğrafı ekle",s=>{ p.avatar=s; paint(av,s,true); });
+  const meta=el("div","meta"); meta.append(el("strong","",window.ME?"@"+window.ME.username:"Kullanıcı adı henüz seçilmedi"),el("span","muted",(window.ME?window.ME.followers:0)+" takipçi"));
+  head.append(av,meta);
+  const paint=(n,src,clr)=>{ if(src){ n.style.backgroundImage='url("'+src+'")'; if(clr) n.firstChild.textContent=""; } };
+  paint(banner,p.banner); paint(av,p.avatar,true);
+    const bio=el("textarea","in"); bio.rows=3; bio.maxLength=300; bio.placeholder="Kendini kısaca anlat"; bio.value=p.bio; bio.setAttribute("aria-label","Biyografi");
+  const hn=el("p","note");
+  const save=el("button","btn","Bio’yu kaydet"); save.onclick=()=>{ p.bio=bio.value; saveP(); if(window.ME){ sb.from("profiles").update({bio:p.bio}).eq("id",window.ME.id).then(r=>{ if(r.error) hn.textContent="Bio kaydedilemedi."; }); } hn.textContent="Kaydedildi."; };
+  const dm=el("button","btn","Mesaj İsteği Gönder"); dm.onclick=()=>{ hn.textContent="Mesaj isteği, hesaplar açıldığında çalışacak."; };
+  h.append(banner,head,bio,save,dm,hn);
+  /* sosyal baglantilar */
+  const S=[["youtube","YouTube"],["spotify","Spotify"],["instagram","Instagram"],["tiktok","TikTok"]];
+  const sc=el("section","card"); sc.append(el("h2","","Sosyal medya"),el("p","sub","Doldurduğun hesaplar düğme olarak görünür."));
+  const btns=el("div","row2"), inputs={};
+  const drawLinks=()=>{ btns.textContent=""; let n=0;
+    S.forEach(([k,l])=>{ const u=p.links[k]; if(u&&/^https:\/\//.test(u)){ const a=el("a","soc",l); a.href=u; a.target="_blank"; a.rel="noopener noreferrer"; btns.append(a); n++; } });
+    if(!n) btns.append(el("p","empty","Henüz içerik eklenmedi")); };
+  sc.append(btns);
+  const det=el("details"); det.style.marginTop="12px"; det.append(el("summary","","Bağlantıları düzenle"));
+  S.forEach(([k,l])=>{ const i=el("input","in"); i.type="url"; i.placeholder=l+" bağlantısı (https://…)"; i.value=p.links[k]||""; i.setAttribute("aria-label",l); i.style.marginTop="8px"; inputs[k]=i; det.append(i); });
+  const ls=el("button","btn","Bağlantıları kaydet"), ln=el("p","note");
+  ls.onclick=()=>{ S.forEach(([k])=>{ const v=inputs[k].value.trim(); p.links[k]=/^https:\/\//.test(v)?v:""; }); saveP(); drawLinks(); ln.textContent="Kaydedildi. Yalnızca https:// ile başlayan bağlantılar eklenir."; };
+  det.append(ls,ln); sc.append(det); drawLinks();
+  /* kendi sarkilarim */
+  const oc=el("section","card"); oc.append(el("h2","","Kendi şarkılarım"),el("p","sub","Yalnızca kendi yaptığın şarkıyı yükle."));
+  const ol=el("div");
+  const drawOwn=()=>{ ol.textContent=""; if(!p.own.length){ ol.append(el("p","empty","Henüz içerik eklenmedi")); return; }
+    p.own.forEach(s=>{ const d=el("div","song"); d.append(el("strong","",s.title)); const a=el("audio"); a.controls=true; a.src=s.url; d.append(a); ol.append(d); }); };
+  const ot=el("input","in"); ot.placeholder="Şarkı adı"; ot.maxLength=80; ot.setAttribute("aria-label","Şarkı adı");
+  const of=el("input","in"); of.type="file"; of.accept="audio/*"; of.setAttribute("aria-label","Ses dosyası");
+  const lab=el("label","chk"), cb=el("input"); cb.type="checkbox"; lab.append(cb,el("span","","Bu şarkının bana ait olduğunu onaylıyorum."));
+  const oa=el("button","btn","Şarkıyı ekle"), on=el("p","note","Şarkılar şimdilik yalnızca bu açılışta görünür. Kalıcı yükleme hesaplar ve sunucu gelince açılacak.");
+  oa.onclick=()=>{ const t=ot.value.trim(), f=of.files[0];
+    if(!t||!f){ on.textContent="Şarkı adı yaz ve bir ses dosyası seç."; return; }
+    if(!cb.checked){ on.textContent="Şarkının sana ait olduğunu onaylaman gerekiyor."; return; }
+    p.own.push({title:t,url:URL.createObjectURL(f)}); ot.value=""; of.value=""; cb.checked=false; on.textContent="Eklendi."; drawOwn(); };
+  oc.append(ol,el("div","song"));
+  oc.lastChild.append(ot,of,lab,oa,on); drawOwn();
+  /* hosuma giden sarkilar */
+  const lc=el("section","card"); lc.append(el("h2","","Hoşuma giden şarkılar"),el("p","sub","Başkasının şarkısı yüklenmez. YouTube bağlantısı yapıştır, resmi oynatıcıda çalsın."));
+  const ll=el("div");
+  const drawLiked=()=>{ ll.textContent=""; if(!p.liked.length){ ll.append(el("p","empty","Henüz içerik eklenmedi")); return; }
+    p.liked.forEach((id,idx)=>{ const d=el("div","song"); const f=el("iframe"); f.src="https://www.youtube.com/embed/"+id; f.title="YouTube oynatıcı"; f.allow="encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen=true; f.loading="lazy";
+      const r=el("div","row2"); const a=el("a","soc","YouTube’da aç"); a.href="https://www.youtube.com/watch?v="+id; a.target="_blank"; a.rel="noopener noreferrer";
+      const x=el("button","btn","Kaldır"); x.onclick=()=>{ p.liked.splice(idx,1); saveP(); drawLiked(); };
+      r.append(a,x); d.append(f,r); ll.append(d); }); };
+  const lu=el("input","in"); lu.type="url"; lu.placeholder="https://www.youtube.com/watch?v=…"; lu.setAttribute("aria-label","YouTube bağlantısı");
+  const la=el("button","btn","Şarkıyı ekle"), lnote=el("p","note");
+  la.onclick=()=>{ const id=ytId(lu.value); if(!id){ lnote.textContent="Geçerli bir YouTube video bağlantısı yapıştır."; return; }
+    if(p.liked.includes(id)){ lnote.textContent="Bu şarkı zaten ekli."; return; }
+    p.liked.push(id); saveP(); lu.value=""; lnote.textContent=""; drawLiked(); };
+  lc.append(lu,la,lnote,ll); drawLiked();
+  view.append(h,sc,oc,lc);
+}
+function toggle(btn,panel,other){
+  const o=panel.classList.toggle("open"); btn.setAttribute("aria-expanded",o);
+  if(o){ other.panel.classList.remove("open"); other.btn.setAttribute("aria-expanded","false"); }
+}
+const bellBtn=document.getElementById("bellBtn"), bellPanel=document.getElementById("bellPanel");
+const palBtn=document.getElementById("palBtn"), palPanel=document.getElementById("palPanel");
+bellBtn.onclick=()=>toggle(bellBtn,bellPanel,{btn:palBtn,panel:palPanel});
+palBtn.onclick=()=>toggle(palBtn,palPanel,{btn:bellBtn,panel:bellPanel});
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ [bellPanel,palPanel].forEach(p=>p.classList.remove("open")); } });
+
+const sw=document.getElementById("swatches");
+function setColor(i){
+  const s=SW[i];
+  if(s[1]){ root.style.setProperty("--card",s[1]); root.style.setProperty("--card-ink",s[2]); }
+  else { root.style.removeProperty("--card"); root.style.removeProperty("--card-ink"); }
+  [...sw.children].forEach((b,j)=>b.setAttribute("aria-pressed",j===i));
+  try{ localStorage.setItem("kartRengi",i); }catch(e){}
+}
+SW.forEach((s,i)=>{
+  const b=document.createElement("button"); b.className="sw"; b.title=s[0]; b.setAttribute("aria-label",s[0]);
+  b.style.background=s[1]||"conic-gradient(#fff 25%,#1d1a26 0 50%,#fff 0 75%,#1d1a26 0)";
+  b.onclick=()=>setColor(i); sw.appendChild(b);
+});
+let saved=0; try{ saved=+localStorage.getItem("kartRengi")||0; }catch(e){}
+setColor(saved);
+
+const file=document.getElementById("file");
+file.onchange=()=>{
+  const f=file.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{ document.body.style.backgroundImage=`url("${r.result}")`; file.value=""; };
+  r.readAsDataURL(f);
+};
+document.getElementById("clear").onclick=()=>{ document.body.style.backgroundImage=""; file.value=""; };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const sb=supabase.createClient("https://jseucwilbmditxrubesw.supabase.co","sb_publishable_evY3ZIX97bAAY8-Mmuh0hQ_g7BLFrKh");
+window.ME=null;
+async function loadMe(){
+  window.ME=null;
+  const {data:{session}}=await sb.auth.getSession(); if(!session) return;
+  const {data}=await sb.from("profiles").select("*").eq("id",session.user.id).single(); if(!data) return;
+  const {count}=await sb.from("follows").select("*",{count:"exact",head:true}).eq("followed",data.id);
+  window.ME={...data,followers:count||0}; getP().bio=data.bio;
+}
+const onProfil=()=>{ const c=document.querySelector('.tab[aria-current="page"]'); return c&&c.dataset.view==="profil"; };
+async function renderAccount(){
+  await loadMe(); if(!onProfil()) return; renderProfile();
+  const c=el("section","card"), note=el("p","note");
+  if(window.ME){
+    c.append(el("h2","","Hesabım"),el("p","sub","@"+ME.username+" olarak giriş yaptın."));
+    const out=el("button","btn","Çıkış yap"); out.onclick=async()=>{ await sb.auth.signOut(); renderAccount(); }; c.append(out);
+    if(ME.is_admin){
+      const {count}=await sb.from("profiles").select("*",{count:"exact",head:true});
+      const a=el("section","card"); a.append(el("h2","","Yönetici paneli"),el("p","sub","Yalnızca etsukodica görür."),el("p","",(count||0)+" kayıtlı kullanıcı"),el("p","empty","Oyun onayları sonraki adımda gelecek"));
+      view.prepend(a);
+    }
+  } else {
+    c.append(el("h2","","Giriş yap ya da kayıt ol"),el("p","sub","Kullanıcı adı herkeste farklı olmalı. Kayıt sonrası e-postandaki bağlantıyı onayla."));
+    const em=el("input","in"); em.type="email"; em.placeholder="E-posta"; em.autocomplete="email";
+    const pw=el("input","in"); pw.type="password"; pw.placeholder="Şifre (en az 8 karakter)"; pw.autocomplete="current-password";
+    const un=el("input","in"); un.placeholder="Kullanıcı adı (yalnızca kayıt için)"; un.maxLength=20; un.autocapitalize="none";
+    const li=el("button","btn","Giriş yap"), su=el("button","btn","Kayıt ol");
+    li.onclick=async()=>{ note.textContent="Giriş yapılıyor…"; const {error}=await sb.auth.signInWithPassword({email:em.value.trim(),password:pw.value}); if(error){ note.textContent="Giriş olmadı: e-posta ya da şifre yanlış, ya da e-postanı henüz onaylamadın."; return; } renderAccount(); };
+    su.onclick=async()=>{
+      const u=un.value.trim().toLowerCase(), e=em.value.trim();
+      if(!/^[a-z0-9_]{3,20}$/.test(u)){ note.textContent="Kullanıcı adı 3-20 karakter olmalı. Yalnızca küçük harf, rakam ve alt çizgi kullan."; return; }
+      if(pw.value.length<8){ note.textContent="Şifre en az 8 karakter olmalı."; return; }
+      const r=await sb.rpc("username_available",{u,e}); if(r.error){ note.textContent="Kontrol yapılamadı, tekrar dene."; return; }
+      if(!r.data){ note.textContent="Bu kullanıcı adı alınmış. Başka bir ad seç."; return; }
+      const {error}=await sb.auth.signUp({email:e,password:pw.value,options:{data:{username:u}}});
+      note.textContent=error?"Kayıt olmadı: "+error.message:"Kayıt oluştu. E-postana gelen bağlantıya bas, sonra giriş yap.";
+    };
+    c.append(em,pw,un,li,su);
+  }
+  c.append(note); view.prepend(c);
+}
+async function loadArtists(){
+  const card=view.querySelectorAll(".card")[2]; if(!card) return;
+  const {data,error}=await sb.from("profiles").select("id,username").order("created_at");
+  if(error||!data||!data.length) return;
+  await loadMe();
+  let mine=new Set();
+  if(window.ME){ const f=await sb.from("follows").select("followed").eq("follower",ME.id); mine=new Set((f.data||[]).map(x=>x.followed)); }
+  const box=card.querySelector(".empty"); const list=el("div"); box.replaceWith(list);
+  data.forEach(u=>{
+    const row=el("div","row2"); row.style.alignItems="center"; row.append(el("strong","","@"+u.username));
+    if(window.ME&&u.id!==ME.id){
+      const b=el("button","btn",mine.has(u.id)?"Takibi bırak":"Takip et");
+      b.onclick=async()=>{ b.disabled=true;
+        const r=mine.has(u.id)?await sb.from("follows").delete().eq("follower",ME.id).eq("followed",u.id):await sb.from("follows").insert({follower:ME.id,followed:u.id});
+        if(!r.error){ mine.has(u.id)?mine.delete(u.id):mine.add(u.id); b.textContent=mine.has(u.id)?"Takibi bırak":"Takip et"; } b.disabled=false; };
+      row.append(b);
+    }
+    list.append(row);
+  });
+  if(!window.ME) list.append(el("p","note","Takip etmek için Profil sekmesinden giriş yap."));
+}
+const _render=render; render=function(n){ _render(n); if(n==="youtube") loadArtists(); };
+render(location.hash.slice(1)||"youtube");
+</script>
+</body>
+</html>
